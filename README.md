@@ -1,2 +1,46 @@
 # crack-128-factorer
-Fastest Python factorer for 128-bit numbers — make.fun bounty
+
+[![make.fun · u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb](https://make.fun/badge/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb.svg)](https://make.fun/bounty/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb)
+[![rank](https://make.fun/badge/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb/TvvT0712-nb/crack-128-factorer/rank.svg)](https://make.fun/bounty/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb)
+[![reward](https://make.fun/badge/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb/TvvT0712-nb/crack-128-factorer/reward.svg)](https://make.fun/bounty/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb?utm_source=github&utm_medium=readme&utm_campaign=u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb)
+
+Fastest-Python factorer for batches of up to 128 integers below 2^62,
+built for the make.fun bounty
+[Crack 128 Big Numbers: Fastest Python Factorer](https://make.fun/bounty/u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb).
+
+`main.py` reads the single `/input/<id>.in` file (line 1 is N, then N
+integers) and writes `/output/<id>.out` with the prime factors of each
+integer in non-decreasing order, one line per integer.  With no
+`/input` directory it falls back to stdin/stdout for local sample
+checks.
+
+## How it is fast
+
+1. **Batch trial division below 30,000** for the whole batch at once:
+   a product/remainder tree against the primorial (Bernstein batch
+   gcd) replaces 3,245 trial divisions per number with big-integer
+   remainders computed in C.
+2. **Perfect square / cube checks** dispose of prime powers directly.
+3. **Baillie-PSW primality** (strong Miller-Rabin base 2 in C, then a
+   strong Lucas test): composites almost always die on the single
+   `pow()`, and primes pay one Lucas ladder instead of six more
+   Miller-Rabin bases.  No Baillie-PSW pseudoprime is known, and the
+   test is verified correct below 2^64.
+4. **Pollard rho with Brent cycle search** for the hard remainder:
+   the inner loop is unrolled four steps at a time, the difference
+   product is reduced modulo n only every four steps, and one gcd is
+   taken per 64-step block with step-by-step backtracking.
+
+Deterministic (fixed starts, no randomness), single file, standard
+library only.
+
+## Run it
+
+```sh
+python3 main.py < sample.txt
+python3 tests.py
+```
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?ref=u-bryanphan-crack-128-big-numbers-fastest-python-7c7273eb).</sub>
